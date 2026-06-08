@@ -1,0 +1,15 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./gpx:/app/gpx:ro          # source GPX files (read-only)
+      - ./backend/data:/app/data   # OSM extracts, DEM cache, base-graph cache, outputs
+      - ./backend/app:/app/app     # live code mount for dev
+      - ./frontend:/app/frontend   # the viewer (served at /app/)
+    environment:
+      - GPX_DIR=/app/gpx
+      - DATA_DIR=/app/data
+      - FRONTEND_DIR=/app/frontend
+    command: uvicorn app.api:app --host 0.0.0.0 --port 8000 --reload

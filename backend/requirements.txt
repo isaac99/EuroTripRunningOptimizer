@@ -1,0 +1,15 @@
+# Backend deps, pinned per TECH_SPEC.md.
+# All resolve to manylinux / pure-Python wheels on python:3.12-slim (no compiler).
+# NOTE: the osmium-tool CLI is installed via apt in the Dockerfile, not pip.
+
+osmium==4.3.1            # pyosmium: read .pbf, attach node coords
+scipy==1.17.1            # csgraph.dijkstra (per-leg shortest path) + cKDTree (snapping)
+numpy>=2.1,<3            # CSR arrays, vectorized cost/grade, elevation de-noising math
+shapely==2.0.7           # corridor polygon for the extract
+rasterio>=1.3,<2         # sample the FABDEM bare-earth DEM COGs (GDAL bundled)
+
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+pydantic>=2,<3
+
+# GPX I/O uses the stdlib (xml.etree) -- no dependency needed.

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/build/
+.vite/
+
+# Large geodata caches (downloaded at runtime, never committed)
+backend/data/
+data/
+*.pbf
+*.osm
+*.tif
+*.tiff
+*.hgt
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.bak
+
+# Local env
+.env
+.env.local

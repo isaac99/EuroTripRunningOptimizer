@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Claude" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>EuroTrip 2026 - optimal control order</name></metadata>
+  <rte>
+    <name>CP1-CP9 (optimal order, route between with a hiking router)</name>
+    <rtept lat="46.061329" lon="14.496038"><name>Športni bar Lepa Žoga (START)</name></rtept>
+    <rtept lat="45.802682" lon="15.170834"><name>CP1</name></rtept>
+    <rtept lat="45.575301" lon="15.195917"><name>CP2</name></rtept>
+    <rtept lat="45.267904" lon="15.225047"><name>CP3</name></rtept>
+    <rtept lat="44.968058" lon="15.055865"><name>CP4</name></rtept>
+    <rtept lat="44.814985" lon="15.357966"><name>CP5</name></rtept>
+    <rtept lat="44.70985" lon="15.350635"><name>CP6</name></rtept>
+    <rtept lat="44.459062" lon="15.648315"><name>CP7</name></rtept>
+    <rtept lat="44.2631" lon="15.646337"><name>CP8</name></rtept>
+    <rtept lat="44.244622" lon="15.31319"><name>CP9</name></rtept>
+    <rtept lat="44.104678" lon="15.234656"><name>Kolovar (FINISH)</name></rtept>
+  </rte>
+</gpx>

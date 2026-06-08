@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/isaacshiffman/euroTripRouteOptimizer/.venv/bin/python -m pytest backend/tests/test_optimize.py -q)",
+      "Bash(/Users/isaacshiffman/euroTripRouteOptimizer/.venv/bin/python -m pytest backend/tests/test_osm_graph.py -q)",
+      "Bash(/Users/isaacshiffman/euroTripRouteOptimizer/.venv/bin/python -m pytest backend/tests/test_osm_graph.py --collect-only -q)"
+    ]
+  }
+}

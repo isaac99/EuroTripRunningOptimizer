@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="https://www.komoot.de" schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd http://www.garmin.com/xmlschemas/GpxExtensions/v3 http://www.garmin.com/xmlschemas/GpxExtensionsv3.xsd http://www.garmin.com/xmlschemas/TrackPointExtension/v1 http://www.garmin.com/xmlschemas/TrackPointExtensionv1.xsd http://www.garmin.com/xmlschemas/PowerExtension/v1 http://www.garmin.com/xmlschemas/PowerExtensionv1.xsd http://www.topografix.com/GPX/gpx_style/0/2 http://www.topografix.com/GPX/gpx_style/0/2/gpx_style.xsd" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd http://www.garmin.com/xmlschemas/GpxExtensions/v3 http://www.garmin.com/xmlschemas/GpxExtensionsv3.xsd http://www.garmin.com/xmlschemas/TrackPointExtension/v1 http://www.garmin.com/xmlschemas/TrackPointExtensionv1.xsd http://www.garmin.com/xmlschemas/PowerExtension/v1 http://www.garmin.com/xmlschemas/PowerExtensionv1.xsd http://www.topografix.com/GPX/gpx_style/0/2 http://www.topografix.com/GPX/gpx_style/0/2/gpx_style.xsd" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3" xmlns:gpxpx="http://www.garmin.com/xmlschemas/PowerExtension/v1" xmlns:gpx_style="http://www.topografix.com/GPX/gpx_style/0/2">
+  <metadata>
+    <name>EuroTrip 2026</name>
+    <author>
+      <name>gpx.studio</name>
+      <link href="https://gpx.studio"/>
+    </author>
+  </metadata>
+  <wpt lat="46.061329" lon="14.496038">
+    <name>Športni bar Lepa Žoga</name>
+    <sym>Restaurant</sym>
+  </wpt>
+  <wpt lat="44.104678" lon="15.234656">
+    <name>Kolovar</name>
+    <sym>Flag, Blue</sym>
+  </wpt>
+  <wpt lat="45.575301" lon="15.195917">
+    <ele>182.73580575131558</ele>
+    <name>CP2</name>
+    <cmt>Spomenik NOB</cmt>
+    <desc>Spomenik NOB</desc>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="45.267904" lon="15.225047">
+    <ele>325.74948186154296</ele>
+    <name>CP3</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="44.968057588426376" lon="15.055865262849267">
+    <ele>518.949172765346</ele>
+    <name>CP4</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="44.814985" lon="15.357966">
+    <ele>459.3536642087229</ele>
+    <name>CP5</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="44.70985" lon="15.350635">
+    <ele>588.1457276967667</ele>
+    <name>CP6</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="44.459062" lon="15.648315">
+    <ele>617.2797177191368</ele>
+    <name>CP7</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="44.2631" lon="15.646337">
+    <ele>857.5627250954053</ele>
+    <name>CP8</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="44.244622" lon="15.31319">
+    <ele>16.37898580622969</ele>
+    <name>CP9</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="45.802682" lon="15.170834">
+    <ele>174.3680960206127</ele>
+    <name>CP1</name>
+    <sym>Crossing</sym>
+  </wpt>
+  <wpt lat="45.981056" lon="14.685588">
+    <ele>356.74865927987224</ele>
+    <name>Change 1</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="45.896923" lon="14.951994">
+    <ele>287.851171401962</ele>
+    <name>Change 2</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="45.786502" lon="15.113582">
+    <ele>168.8062425600143</ele>
+    <name>Change 3</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="45.399987" lon="15.282113">
+    <ele>207.37384726943137</ele>
+    <name>Change 6</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="45.275859189786246" lon="15.233805585853332">
+    <ele>330.39552637307065</ele>
+    <name>Change 7</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="45.090961237935915" lon="15.214105584906605">
+    <ele>880.6856306128209</ele>
+    <name>Change 10</name>
+    <cmt> </cmt>
+    <desc> </desc>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="0" lon="0">
+    <ele>0</ele>
+  </wpt>
+  <wpt lat="44.830966" lon="15.318789">
+    <ele>459.6763932838271</ele>
+    <name>Change 13</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="0" lon="0">
+    <ele>0</ele>
+  </wpt>
+  <wpt lat="44.7663" lon="15.391667">
+    <ele>701.3266703186569</ele>
+    <name>Change 14</name>
+    <cmt> </cmt>
+    <desc> </desc>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="0" lon="0">
+    <ele>0</ele>
+  </wpt>
+  <wpt lat="44.548996" lon="15.368414">
+    <ele>566.4284081541697</ele>
+    <name>Change 16</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.513052" lon="15.53142">
+    <ele>578.1784900952136</ele>
+    <name>Change 17</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.414491" lon="15.665456">
+    <ele>600.1207332745007</ele>
+    <name>Change 18</name>
+    <cmt> </cmt>
+    <desc> </desc>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.332277" lon="15.639872">
+    <ele>551.4902957208926</ele>
+    <name>Change 19</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.230494" lon="15.5753">
+    <ele>138.6981477598732</ele>
+    <name>Change 20</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.231664" lon="15.373023">
+    <ele>133.46568777690607</ele>
+    <name>Change 21</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.145421" lon="15.244274">
+    <ele>71.96223928765586</ele>
+    <name>Change 22</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="44.106497" lon="15.234174">
+    <ele>9.879774147924891</ele>
+    <name>Change 23</name>
+    <sym>Car</sym>
+  </wpt>
+  <wpt lat="0" lon="0">
+    <ele>0</ele>
+  </wpt>
+  <trk>
+    <name>EuroTrip 2026</name>
+    <trkseg>
+      <trkpt lat="44.106533" lon="15.23451">
+        <ele>7.740212</ele>
+        <time>2026-04-24T09:42:30.309Z</time>
+      </trkpt>
+      <trkpt lat="44.106391" lon="15.234754">
+        <ele>7.810433</ele>
+        <time>2026-04-24T09:42:35.972Z</time>
+      </trkpt>
+      <trkpt lat="44.106319" lon="15.23495">
+        <ele>7.859657</ele>
+        <time>2026-04-24T09:42:39.887Z</time>
+      </trkpt>
+      <trkpt lat="44.106145" lon="15.235425">
+        <ele>7.978879</ele>
+        <time>2026-04-24T09:42:49.163Z</time>
+      </trkpt>
+      <trkpt lat="44.10564" lon="15.23648">
+        <ele>7.39092</ele>
+        <time>2026-04-24T09:43:07.901Z</time>
+      </trkpt>
+      <trkpt lat="44.105547" lon="15.236678">
+        <ele>7.085008</ele>
+        <time>2026-04-24T09:43:10.953Z</time>
+      </trkpt>
+      <trkpt lat="44.105523" lon="15.236713">
+        <ele>7.022435</ele>
+        <time>2026-04-24T09:43:11.599Z</time>
+      </trkpt>
+      <trkpt lat="44.105432" lon="15.236901">
+        <ele>6.729286</ele>
+        <time>2026-04-24T09:43:14.582Z</time>
+      </trkpt>
+      <trkpt lat="44.105415" lon="15.236953">
+        <ele>6.655412</ele>
+        <time>2026-04-24T09:43:15.327Z</time>
+      </trkpt>
+      <trkpt lat="44.105281" lon="15.236801">
+        <ele>6.344216</ele>
+        <time>2026-04-24T09:43:18.279Z</time>
+      </trkpt>
+      <trkpt lat="44.10466" lon="15.235669">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:43:35.816Z</time>
+      </trkpt>
+      <trkpt lat="44.105058" lon="15.234965">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:43:46.688Z</time>
+      </trkpt>
+      <trkpt lat="44.104993" lon="15.234889">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:43:52.618Z</time>
+      </trkpt>
+      <trkpt lat="44.104968" lon="15.23487">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:43:54.584Z</time>
+      </trkpt>
+      <trkpt lat="44.104761" lon="15.234886">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:44:09.008Z</time>
+      </trkpt>
+      <trkpt lat="44.104737" lon="15.234828">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:44:12.336Z</time>
+      </trkpt>
+      <trkpt lat="44.10476" lon="15.234786">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:44:15.006Z</time>
+      </trkpt>
+      <trkpt lat="44.104854" lon="15.234653">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:44:24.347Z</time>
+      </trkpt>
+      <trkpt lat="44.104755" lon="15.234532">
+        <ele>4.895187</ele>
+        <time>2026-04-24T09:44:33.510Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>

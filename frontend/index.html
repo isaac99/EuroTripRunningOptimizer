@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EuroTrip 2026 — Route Optimizer</title>
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --txt:#e6e9ef; --mut:#9aa3b2; --grn:#22c55e; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--txt); }
+  #app { display:flex; height:100vh; }
+  #side { width:350px; background:var(--panel); border-right:1px solid var(--line); overflow-y:auto; padding:16px; }
+  #map { flex:1; position:relative; }
+  h1 { font-size:16px; margin:0 0 2px; }
+  .sub { color:var(--mut); font-size:12px; margin-bottom:14px; }
+  .group { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:13px; background:var(--bg); }
+  .group h2 { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--mut); margin:0 0 10px; }
+  label.row { display:flex; align-items:center; gap:9px; font-size:13px; padding:5px 0; cursor:pointer; }
+  .swatch { width:14px; height:4px; border-radius:2px; flex:none; }
+  .slider { margin:11px 0; }
+  .slider label { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+  .slider input { width:100%; }
+  .note { font-size:11px; color:var(--mut); margin-top:8px; line-height:1.5; }
+  .cmp { width:100%; border-collapse:collapse; font-size:12px; }
+  .cmp th,.cmp td { text-align:right; padding:4px 2px; border-bottom:1px solid var(--line); }
+  .cmp th:first-child,.cmp td:first-child { text-align:left; color:var(--mut); }
+  .cmp .eff { color:#9ae6b4; font-weight:700; }
+  .cmp .save { color:#9ae6b4; }
+  button.act { width:100%; background:var(--grn); color:#04210f; border:0; border-radius:8px; padding:10px; font-weight:700; font-size:13px; cursor:pointer; margin-top:4px; }
+  button.dl { display:block; width:100%; text-align:left; background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:7px; font-size:12px; cursor:pointer; }
+  button.dl:hover { border-color:var(--grn); }
+  #elev { width:100%; height:120px; display:block; background:var(--bg); border:1px solid var(--line); border-radius:10px; }
+  .elevwrap { font-size:11px; color:var(--mut); margin-top:4px; }
+  #status { position:absolute; top:12px; left:50%; transform:translateX(-50%); background:#171a21ee; border:1px solid var(--line); color:var(--txt); padding:8px 14px; border-radius:20px; font-size:13px; display:none; z-index:5; }
+  #status.show { display:block; }
+  .spin { display:inline-block; width:12px; height:12px; border:2px solid #444; border-top-color:var(--grn); border-radius:50%; animation:s .8s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h1>EuroTrip 2026 · Route Optimizer</h1>
+    <div class="sub">Ljubljana → CP1…CP9 → Zadar · effort = distance + climb</div>
+
+    <div class="group">
+      <h2>What to optimize</h2>
+      <label class="row"><input type="radio" name="mode" value="free" checked> Free optimum (best route, ~10 km corridor)</label>
+      <label class="row"><input type="radio" name="mode" value="refine"> Refine near my drawn route (≤1.5 km)</label>
+      <label class="row" style="margin-top:6px;border-top:1px solid var(--line);padding-top:9px">
+        <input type="checkbox" id="trails"> Also allow footways / sidewalks / steps
+      </label>
+      <div class="note">The default (roads + tracks + hiking <i>paths</i>) already includes the backcountry
+        trail network. This box only adds mostly-urban footways/sidewalks/steps — usually a tiny change.</div>
+    </div>
+
+    <div class="group">
+      <h2>Effort model</h2>
+      <div class="slider">
+        <label><span>Uphill: 100 m climb =</span><b id="upv">1000 m</b></label>
+        <input type="range" id="up" min="4" max="12" step="0.5" value="10">
+      </div>
+      <div class="slider">
+        <label><span>Downhill credit / m descended</span><b id="dnv">1.5 m</b></label>
+        <input type="range" id="dn" min="0" max="4" step="0.5" value="1.5">
+      </div>
+      <button class="act" id="reopt">Re-optimize</button>
+      <div class="note">Changing any setting re-routes on the server. First run for a new
+        mode/trails combo builds the map graph (~1–2 min); after that it's instant.</div>
+    </div>
+
+    <div class="group">
+      <h2>Surface preference</h2>
+      <div class="slider">
+        <label><span>Avoid big roads (× effort)</span><b id="abrv">1.5×</b></label>
+        <input type="range" id="abr" min="1" max="3" step="0.1" value="1.5">
+      </div>
+      <div class="slider">
+        <label><span>Prefer trails (× effort)</span><b id="ptv">1.0×</b></label>
+        <input type="range" id="pt" min="0.5" max="1" step="0.05" value="1">
+      </div>
+      <div class="note">Steers off primary/secondary roads (higher = avoid more) and onto tracks/paths
+        (lower = prefer more). Re-routes live; the reported effort stays true (preference only picks the way).</div>
+    </div>
+
+    <div class="group">
+      <h2>Compare</h2>
+      <table class="cmp">
+        <tr><th></th><th>dist</th><th>↑climb</th><th>effective</th></tr>
+        <tr><td><span class="swatch" style="background:#3b82f6"></span> Drawn</td>
+            <td id="d_h">–</td><td id="d_a">–</td><td class="eff" id="d_e">–</td></tr>
+        <tr><td><span class="swatch" style="background:#22c55e"></span> Optimized</td>
+            <td id="o_h">–</td><td id="o_a">–</td><td class="eff" id="o_e">–</td></tr>
+      </table>
+      <div class="note" id="saving"></div>
+      <div class="note" id="surface"></div>
+    </div>
+
+    <div class="group">
+      <h2>Show on map</h2>
+      <label class="row"><input type="checkbox" id="show_drawn" checked> <span class="swatch" style="background:#3b82f6"></span> Your drawn route</label>
+      <label class="row"><input type="checkbox" id="show_opt" checked> <span class="swatch" style="background:#22c55e"></span> Optimized route</label>
+      <label class="row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px"><input type="checkbox" id="ovl_hiking"> Marked hiking routes (overlay)</label>
+      <label class="row"><input type="checkbox" id="ovl_cycling"> Marked cycle routes (overlay)</label>
+      <label class="row"><input type="checkbox" id="ovl_gps"> GPS traces — real usage, incl. unmapped (overlay)</label>
+      <label class="row" style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px"><input type="radio" name="base" value="osm" checked> OpenStreetMap</label>
+      <label class="row"><input type="radio" name="base" value="topo"> OpenTopoMap (terrain)</label>
+      <label class="row"><input type="radio" name="base" value="sat"> Satellite</label>
+    </div>
+
+    <div class="group">
+      <h2>Download GPX (for CalTopo / phone)</h2>
+      <button class="dl" id="dl_opt">⬇ Optimized route (current settings)</button>
+      <button class="dl" id="dl_drawn">⬇ Your drawn route</button>
+    </div>
+
+    <div class="group">
+      <h2>Elevation profile</h2>
+      <canvas id="elev"></canvas>
+      <div class="elevwrap">elevation (m) vs distance (km)</div>
+    </div>
+  </div>
+  <div id="map"><div id="status"></div></div>
+</div>
+
+<script>
+const BASE = {
+  osm:  { tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attr:'© OpenStreetMap contributors' },
+  topo: { tiles:['https://a.tile.opentopomap.org/{z}/{x}/{y}.png'], attr:'© OpenTopoMap (CC-BY-SA)' },
+  sat:  { tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attr:'© Esri World Imagery' },
+};
+// Overlays = where marked/maintained routes actually are (OSM-licensed, free, legit).
+const OVL = {
+  hiking:  { url:'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',  attr:'Waymarked Trails (CC-BY-SA)' },
+  cycling: { url:'https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png', attr:'Waymarked Trails (CC-BY-SA)' },
+  gps:     { url:'https://gps.tile.openstreetmap.org/lines/{z}/{x}/{y}.png', attr:'OSM GPS traces (ODbL)' },
+};
+
+const settings = { mode:'free', include_trails:false,
+  params:{ uphill_factor:10, downhill_factor:1.5, gentle_grade:0.10, steep_grade:0.20,
+           avoid_big_roads:1.5, prefer_trails:1.0 } };
+let drawnCoords=null, lastOpt=null;
+
+// ---- geometry + chart helpers (NOT the cost model) ----
+// The drawn-vs-optimized COMPARE numbers come from the server's drawn_stats, scored on the same
+// DEM + params -> one source of truth. The cost model is NOT re-implemented here (it used to be,
+// and could silently drift); this only derives the distance axis + smoothed line for the chart.
+function haversine(a,b){ const R=6371000,r=Math.PI/180; const dla=(b[1]-a[1])*r,dlo=(b[0]-a[0])*r;
+  const s=Math.sin(dla/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dlo/2)**2; return 2*R*Math.asin(Math.sqrt(s)); }
+function smooth(e,w){ if(w<=1||e.length<2)return e.slice(); const h=w>>1,o=[];
+  for(let i=0;i<e.length;i++){let s=0,c=0;for(let j=Math.max(0,i-h);j<Math.min(e.length,i+h+1);j++){s+=e[j];c++;}o.push(s/c);}return o; }
+function analyze(coords){ const ele=smooth(coords.map(c=>c[2]??0),5); let horiz=0,cum=[0];
+  for(let i=0;i<coords.length-1;i++){ horiz+=haversine(coords[i],coords[i+1]); cum.push(horiz); }
+  return { cum, ele }; }  // cum = cumulative metres; ele = smoothed elevation (chart only)
+
+function parseGPX(text){ const doc=new DOMParser().parseFromString(text,'application/xml'); const coords=[];
+  const pts=doc.getElementsByTagName('trkpt').length?doc.getElementsByTagName('trkpt'):doc.getElementsByTagName('rtept');
+  for(const p of pts){const e=p.getElementsByTagName('ele')[0]; coords.push([+p.getAttribute('lon'),+p.getAttribute('lat'),e?+e.textContent:0]);}
+  const wpts=[]; for(const w of doc.getElementsByTagName('wpt')){const n=w.getElementsByTagName('name')[0];
+    wpts.push({lon:+w.getAttribute('lon'),lat:+w.getAttribute('lat'),name:n?n.textContent:''});} return {coords,wpts}; }
+
+const fc=(coords)=>({type:'Feature',geometry:{type:'LineString',coordinates:coords.map(c=>[c[0],c[1]])}});
+const empty=()=>({type:'FeatureCollection',features:[]});
+
+const map = new maplibregl.Map({ container:'map', style:{version:8,sources:{},layers:[]},
+  center:[15.0,45.1], zoom:7.2, attributionControl:{compact:true} });
+map.addControl(new maplibregl.NavigationControl());
+
+function setStatus(msg){ const el=document.getElementById('status'); if(!msg){el.classList.remove('show');return;}
+  el.innerHTML='<span class="spin"></span>'+msg; el.classList.add('show'); }
+function setBase(k){ for(const b of Object.keys(BASE)) map.setLayoutProperty('base-'+b,'visibility',b===k?'visible':'none'); }
+
+async function init(){
+  for(const [k,v] of Object.entries(BASE)){
+    map.addSource('base-'+k,{type:'raster',tiles:v.tiles,tileSize:256,attribution:v.attr});
+    map.addLayer({id:'base-'+k,type:'raster',source:'base-'+k,layout:{visibility:k==='osm'?'visible':'none'}});
+  }
+  for(const [k,v] of Object.entries(OVL)){  // marked-route overlays, above base, below routes
+    map.addSource('ovl-'+k,{type:'raster',tiles:[v.url],tileSize:256,attribution:v.attr});
+    map.addLayer({id:'ovl-'+k,type:'raster',source:'ovl-'+k,layout:{visibility:'none'},paint:{'raster-opacity':0.75}});
+  }
+  // drawn route + checkpoints (static)
+  drawnCoords = parseGPX(await (await fetch('/gpx/Final%20full%20eurotrip%20route%202026.gpx')).text()).coords;
+  map.addSource('drawn',{type:'geojson',data:fc(drawnCoords)});
+  map.addLayer({id:'drawn',type:'line',source:'drawn',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#3b82f6','line-width':3}});
+  map.addSource('opt',{type:'geojson',data:empty()});
+  map.addLayer({id:'opt',type:'line',source:'opt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#22c55e','line-width':4}});
+  const cps = parseGPX(await (await fetch('/gpx/EuroTrip2026%20optimal%20controls.gpx')).text()).wpts;
+  map.addSource('cps',{type:'geojson',data:{type:'FeatureCollection',features:cps.map(w=>({type:'Feature',properties:{name:w.name},geometry:{type:'Point',coordinates:[w.lon,w.lat]}}))}});
+  map.addLayer({id:'cps-c',type:'circle',source:'cps',paint:{'circle-radius':5,'circle-color':'#fbbf24','circle-stroke-width':2,'circle-stroke-color':'#111'}});
+  map.addLayer({id:'cps-l',type:'symbol',source:'cps',layout:{'text-field':['get','name'],'text-size':11,'text-offset':[0,1.2],'text-anchor':'top'},paint:{'text-color':'#fde68a','text-halo-color':'#111','text-halo-width':1.4}});
+  const b=new maplibregl.LngLatBounds(); for(const c of drawnCoords) b.extend([c[0],c[1]]); map.fitBounds(b,{padding:40});
+  renderDrawn(); optimize();
+}
+
+// Drawn route: komoot-elevation profile for the chart only. The COMPARE numbers come from
+// the server (same bare-earth DEM + params as the optimized route) via renderOpt.
+function renderDrawn(){ if(!drawnCoords)return; window._drawnStats=analyze(drawnCoords); drawElev(); }
+
+function renderOpt(d){ const s=d.stats; const ds=d.drawn_stats;
+  if(ds){ document.getElementById('d_h').textContent=ds.horizontal_km.toFixed(1)+' km';
+          document.getElementById('d_a').textContent=Math.round(ds.ascent_m)+' m';
+          document.getElementById('d_e').textContent=ds.effective_km.toFixed(1)+' km'; }
+  document.getElementById('o_h').textContent=s.horizontal_km.toFixed(1)+' km';
+  document.getElementById('o_a').textContent=s.ascent_m+' m';
+  document.getElementById('o_e').textContent=s.effective_km.toFixed(1)+' km';
+  if(ds){ const save=ds.effective_km - s.effective_km;
+    document.getElementById('saving').innerHTML = save>0
+      ? `Optimized saves <b class="save">${save.toFixed(1)} km effective</b> (${(100*save/ds.effective_km).toFixed(1)}%) vs your drawn route (both on bare-earth DEM).`
+      : `Drawn route is already within ${(-save).toFixed(1)} km effective of this optimum.`; }
+  const sk=s.surface_km; if(sk){ const big=(sk.primary||0)+(sk.secondary||0);
+    document.getElementById('surface').innerHTML =
+      `Surface — <b style="color:#f87171">big roads ${big.toFixed(0)} km</b> (pri ${(sk.primary||0).toFixed(0)} + sec ${(sk.secondary||0).toFixed(0)}) · tertiary ${(sk.tertiary||0).toFixed(0)} · minor ${(sk.minor||0).toFixed(0)} · track <b>${(sk.track||0).toFixed(0)}</b> · path <b>${(sk.path||0).toFixed(0)}</b> km`; }
+  drawElev(); }
+
+let optCoords=null;
+async function optimize(){
+  setStatus('Optimizing…');
+  document.getElementById('reopt').disabled=true;
+  try{
+    const r=await fetch('/optimize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(settings)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json(); lastOpt=d;
+    map.getSource('opt').setData(d.route);
+    optCoords=d.route.geometry.coordinates.map(c=>[c[0],c[1]]);
+    // attach elevation for the profile by re-reading from gpx is overkill; use stats only
+    renderOpt(d); setStatus('');
+  }catch(e){ setStatus('⚠ '+e.message); setTimeout(()=>setStatus(''),4000); }
+  finally{ document.getElementById('reopt').disabled=false; }
+}
+
+function drawElev(){
+  const cv=document.getElementById('elev'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
+  const series=[]; const ds=window._drawnStats;
+  if(document.getElementById('show_drawn').checked && ds) series.push({cum:ds.cum,ele:ds.ele,color:'#3b82f6'});
+  if(document.getElementById('show_opt').checked && lastOpt){ const c=lastOpt.route.geometry.coordinates;
+    const cum=[0]; let hh=0; for(let i=1;i<c.length;i++){hh+=haversine(c[i-1],c[i]);cum.push(hh);}
+    series.push({cum, ele:smooth(c.map(p=>p[2]??0),5), color:'#22c55e'}); }
+  if(!series.length) return;
+  let maxD=0,maxE=-1e9,minE=1e9; for(const s of series){maxD=Math.max(maxD,s.cum[s.cum.length-1]);for(const e of s.ele){maxE=Math.max(maxE,e);minE=Math.min(minE,e);}}
+  const pad=4,x=d=>pad+(d/maxD)*(W-2*pad),y=e=>H-pad-((e-minE)/Math.max(1,maxE-minE))*(H-2*pad);
+  for(const s of series){ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=1.3;
+    for(let i=0;i<s.cum.length;i++){const px=x(s.cum[i]),py=y(s.ele[i]);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();}
+  ctx.fillStyle='#9aa3b2';ctx.font='10px sans-serif';ctx.fillText(Math.round(maxE)+' m',4,12);ctx.fillText(Math.round(minE)+' m',4,H-4);ctx.fillText((maxD/1000).toFixed(0)+' km',W-34,H-4);
+}
+
+function download(coordsOrGpx, fnDefault, isGpx){
+  let fn=prompt('Save GPX as:', fnDefault); if(!fn)return; if(!fn.toLowerCase().endsWith('.gpx'))fn+='.gpx';
+  const blob=new Blob([coordsOrGpx],{type:'application/gpx+xml'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=fn; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+// ---- controls ----
+let deb; function reoptDebounced(){ clearTimeout(deb); deb=setTimeout(optimize,400); }
+document.querySelectorAll('input[name=mode]').forEach(el=>el.addEventListener('change',e=>{settings.mode=e.target.value;optimize();}));
+document.getElementById('trails').addEventListener('change',e=>{settings.include_trails=e.target.checked;optimize();});
+const up=document.getElementById('up'),dn=document.getElementById('dn');
+up.addEventListener('input',()=>{settings.params.uphill_factor=+up.value;document.getElementById('upv').textContent=(up.value*100)+' m';renderDrawn();reoptDebounced();});
+dn.addEventListener('input',()=>{settings.params.downhill_factor=+dn.value;document.getElementById('dnv').textContent=(+dn.value).toFixed(1)+' m';renderDrawn();reoptDebounced();});
+document.getElementById('reopt').addEventListener('click',optimize);
+const abr=document.getElementById('abr'), pt=document.getElementById('pt');
+abr.addEventListener('input',()=>{settings.params.avoid_big_roads=+abr.value;document.getElementById('abrv').textContent=(+abr.value).toFixed(1)+'×';reoptDebounced();});
+pt.addEventListener('input',()=>{settings.params.prefer_trails=+pt.value;document.getElementById('ptv').textContent=(+pt.value).toFixed(2)+'×';reoptDebounced();});
+document.querySelectorAll('input[name=base]').forEach(el=>el.addEventListener('change',e=>setBase(e.target.value)));
+document.getElementById('show_drawn').addEventListener('change',e=>{map.setLayoutProperty('drawn','visibility',e.target.checked?'visible':'none');drawElev();});
+document.getElementById('show_opt').addEventListener('change',e=>{map.setLayoutProperty('opt','visibility',e.target.checked?'visible':'none');drawElev();});
+document.getElementById('ovl_hiking').addEventListener('change',e=>map.setLayoutProperty('ovl-hiking','visibility',e.target.checked?'visible':'none'));
+document.getElementById('ovl_cycling').addEventListener('change',e=>map.setLayoutProperty('ovl-cycling','visibility',e.target.checked?'visible':'none'));
+document.getElementById('ovl_gps').addEventListener('change',e=>map.setLayoutProperty('ovl-gps','visibility',e.target.checked?'visible':'none'));
+document.getElementById('dl_opt').addEventListener('click',()=>{ if(!lastOpt){alert('Run an optimization first');return;}
+  download(lastOpt.gpx, `eurotrip_${settings.mode}${settings.include_trails?'_trails':''}.gpx`, true); });
+document.getElementById('dl_drawn').addEventListener('click',async ()=>{
+  const t=await (await fetch('/gpx/Final%20full%20eurotrip%20route%202026.gpx')).text(); download(t,'eurotrip_drawn.gpx',true); });
+window.addEventListener('resize',drawElev);
+map.on('load',init);
+</script>
+</body>
+</html>
